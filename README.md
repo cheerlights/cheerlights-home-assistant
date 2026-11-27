@@ -62,7 +62,8 @@ The state is one of the eleven CheerLights colors, so an automation can trigger 
 - A Bluetooth light needs a Bluetooth adapter or an ESPHome Bluetooth proxy in range, and each one keeps an active connection; an ESPHome proxy holds three by default.
 - A phone running the CheerLights app and Home Assistant can both hold a Bluetooth light; the last one to write wins.
 - The CheerLights broker has no TLS port, so the color arrives over plain MQTT on port 1883.
-- Tested on Home Assistant 2026.3.4 and 2026.11.3 with a live feed and with lights simulated to the firmware's documented API and profile; not yet with real lights.
+- Tested on Home Assistant 2026.3.4 and 2026.11.3 with the live feed, TP-Link Kasa KL135 bulbs following the color, and a LilyGO T-Display over Wi-Fi.
+  Bluetooth lights are tested against a real Waveshare ESP32-S3-Matrix with the integration's wire format, not yet through Home Assistant's own Bluetooth.
 
 ## Documentation
 

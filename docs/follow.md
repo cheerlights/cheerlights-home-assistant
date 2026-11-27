@@ -4,7 +4,7 @@ The Follow switch makes lights you already have, such as Hue bulbs or a WLED str
 
 ## Pick the lights
 
-1. Open Settings, Devices and services, CheerLights, and choose Configure on The CheerLights color.
+1. Open Settings, Devices and services, CheerLights, and choose the gear next to CheerLights color.
 2. Pick the lights.
 3. Leave Only change lights that are already on set, unless you want the lights to come on by themselves when the color changes.
 4. Choose the colors: As published suits bulbs; Tuned for LED strips sends the values CheerLights lights use on LEDs.

@@ -1,7 +1,6 @@
 # Tutorial: CheerLights in Home Assistant
 
 This tutorial takes you from installing the integration to your own lights following the color everyone shares.
-It takes about 15 minutes.
 
 By the end:
 
@@ -26,13 +25,16 @@ On Home Assistant 2026.11 or later:
 
 1. Open Settings, then Marketplace.
 2. Choose Add from link, paste `https://github.com/cheerlights/cheerlights-home-assistant`, and choose Add.
-3. The first time, the Marketplace asks you to connect GitHub. It reads public information only.
+3. The first time, the Marketplace asks you to connect GitHub.
+   It reads public information only.
 4. Open CheerLights in the Marketplace and download it.
 5. Restart Home Assistant.
 
 ![The Marketplace's Add from a GitHub link dialog with the CheerLights repository link filled in](images/tutorial-add-from-link.png)
 
-On Home Assistant 2026.3 to 2026.10, use HACS instead: open HACS, then the menu, then Custom repositories; add the same link with the type Integration; download CheerLights; restart Home Assistant.
+On Home Assistant 2026.3 to 2026.10, use HACS instead.
+Open HACS, then the menu, then Custom repositories.
+Add the same link with the type Integration, download CheerLights, and restart Home Assistant.
 
 ## 2. Add the CheerLights color
 
@@ -56,7 +58,8 @@ To see it change, set the color on the [CheerLights Discord](https://cheerlights
 ## 3. Make your lights follow the color
 
 1. On the CheerLights integration's page, choose the gear next to CheerLights color.
-2. Under Lights, add the lights that should follow. The example adds `light.front_porch_1`, `light.front_porch_2`, and `light.cheerlights`, the Hue lamp.
+2. Under Lights, add the lights that should follow.
+   The example adds `light.front_porch_1`, `light.front_porch_2`, and `light.cheerlights`, the Hue lamp.
 3. Leave Only change lights that are already on set.
    The porch bulbs come on at sunset by their own schedule, so they show the CheerLights color in the evening and nothing turns them on at night.
 4. Leave Colors at As published, for bulbs.
@@ -98,7 +101,8 @@ It triggers on Color set rather than on Color, so it also runs when someone sets
 ## 5. Add a CheerLights light
 
 A light running the CheerLights firmware on Wi-Fi announces itself on the network.
-Open Settings, Devices and services: it appears under Discovered with its name, such as `CL-8F00`.
+Open Settings, Devices and services.
+The light appears under Discovered with its name, such as `CL-8F00`.
 Choose Add, then Submit.
 
 ![A CheerLights light found on the network, under Discovered](images/tutorial-discovered.png)
@@ -109,7 +113,7 @@ The light prints its address with `about` on its USB console, and its page shows
 
 The light becomes a device with on and off, brightness, its animations, a Mode, and Blink.
 In CheerLights mode it shows the color everyone shares.
-Picking a color for it in Home Assistant puts it in Fun mode, showing your color on this light only.
+Picking a color for it in Home Assistant puts it in fun mode, showing your color on this light only.
 
 ![A CheerLights light as a device: on and off, Mode, and Blink, with its board and firmware](images/tutorial-light-device.png)
 
@@ -145,6 +149,8 @@ actions:
 Off keeps the light's mode, color, and animation, so it comes back on as it was.
 
 ## 7. Hear about your favorite color
+
+Create an automation in YAML that posts a notification when someone sets the color to purple:
 
 ```yaml
 alias: Someone set CheerLights to purple
