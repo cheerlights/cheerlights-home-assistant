@@ -52,8 +52,8 @@ class ColorCoordinator(DataUpdateCoordinator[ColorState]):
 class ColorHub:
     """Starts the feed for its first user and stops it after its last.
 
-    The last reading is kept in Home Assistant's storage, so after a restart the same color keeps the time it was
-    set instead of showing up in the history as a new set.
+    The last reading is kept in Home Assistant's storage, so after a restart the sensors show it at once, and the
+    same color keeps the time it was set instead of showing up in the history as a new set.
     """
 
     def __init__(self, hass: HomeAssistant) -> None:
@@ -86,6 +86,11 @@ class ColorHub:
         self._users += 1
         if self._task is None:
             known = self.coordinator.data.reading or await self._async_known()
+            if known is not None and self.coordinator.data.reading is None:
+                # Show the last color from the start, so a restart does not record the sensor as unavailable and
+                # then the same color again, which showed in the Activity as a new set and could fire automations
+                # on it. Connected stays off until the feed is live.
+                self.coordinator.async_set_updated_data(replace(self.coordinator.data, reading=known))
             feed = Feed(async_get_clientsession(self.hass), self._on_reading, self._on_status, known=known)
             self._task = self.hass.async_create_background_task(feed.run(), "cheerlights color feed")
 

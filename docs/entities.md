@@ -10,7 +10,7 @@ It shows as a service called CheerLights.
 
 | Entity | What it holds |
 |---|---|
-| `sensor.cheerlights_color` | The color by name: red, green, blue, cyan, white, oldlace, purple, magenta, yellow, orange, or pink. Unavailable until the first color arrives |
+| `sensor.cheerlights_color` | The color by name: red, green, blue, cyan, white, oldlace, purple, magenta, yellow, orange, or pink. Unavailable until the first color arrives; after a restart it shows the last color at once |
 | `sensor.cheerlights_color_set` | When someone set the color, as a timestamp |
 | `binary_sensor.cheerlights_connected` | On while the color arrives live. Its `source` attribute is `mqtt`, or `thingspeak` while MQTT is out of reach |
 | `switch.cheerlights_follow` | While on, the lights picked in the options change to each new color ([Follow the color](follow.md)) |

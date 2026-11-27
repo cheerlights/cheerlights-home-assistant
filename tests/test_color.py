@@ -7,9 +7,9 @@ from datetime import timedelta
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service, mock_restore_cache
 
 from custom_components.cheerlights.colors import parse_hex
 from custom_components.cheerlights.const import DOMAIN
@@ -66,6 +66,44 @@ async def test_the_last_color_is_kept_across_a_restart(hass: HomeAssistant, feed
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert feed().known == Reading(parse_hex("#0000ff"), SET_AT + timedelta(minutes=5))
+
+
+async def test_a_restart_shows_the_last_color_at_once(hass: HomeAssistant, feed, hass_storage) -> None:
+    """The kept color shows from the start, so the confirming feed is not a change and Follow does not resend it."""
+    hass_storage["cheerlights.color"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": "cheerlights.color",
+        "data": {"hex": "#ffa500", "set_at": SET_AT.isoformat()},
+    }
+    mock_restore_cache(hass, [State("switch.cheerlights_follow", STATE_ON)])  # Follow was on before the restart
+    hass.states.async_set("light.porch", STATE_ON)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"kind": "color"},
+        options={"lights": ["light.porch"], "only_on": True, "colors": "published"},
+        unique_id="color",
+    )
+    entry.add_to_hass(hass)
+    calls = async_mock_service(hass, "light", "turn_on")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("switch.cheerlights_follow").state == STATE_ON
+    color = hass.states.get("sensor.cheerlights_color")
+    assert color.state == "orange"
+    assert hass.states.get("sensor.cheerlights_color_set").state == SET_AT.isoformat()
+    assert hass.states.get("binary_sensor.cheerlights_connected").state == STATE_OFF  # not live yet
+
+    feed().live()
+    feed().push("#ffa500", SET_AT)  # the broker confirms the kept color
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.cheerlights_color").last_changed == color.last_changed
+    assert calls == []
+
+    feed().push("#0000ff", SET_AT + timedelta(minutes=5))  # a color set while Home Assistant was down
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.cheerlights_color").state == "blue"
+    assert len(calls) == 1 and calls[0].data["rgb_color"] == [0, 0, 255]
 
 
 async def test_only_one_color_entry(hass: HomeAssistant, feed) -> None:
