@@ -1,14 +1,14 @@
 {
   "domain": "cheerlights",
   "name": "CheerLights",
+  "after_dependencies": ["frontend", "http"],
   "bluetooth": [
     {
       "connectable": true,
       "service_uuid": "b73a0a04-bdb7-4051-9135-815aac2abaa3"
     }
   ],
-  "after_dependencies": ["frontend", "http"],
-  "categories":["lighting.led_strips_controllers", "lighting.lighting_systems"],
+  "categories": ["lighting.led_strips_controllers", "lighting.lighting_systems"],
   "codeowners": ["@nothans"],
   "config_flow": true,
   "dependencies": ["bluetooth_adapters"],
