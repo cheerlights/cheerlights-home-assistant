@@ -25,6 +25,10 @@ Attributes of `sensor.cheerlights_color`:
 
 A color outside the palette has no name, so the sensor's state is unknown while its attributes still carry the value.
 
+On Home Assistant 2026.12 or later, History and Activity show each color in its own color.
+White and old lace show a shade darker, `#e0e0e0` and `#f0dcb4`, so they stay visible on a light card.
+The colors come from the CSS variables `--state-sensor-enum-<color>-color`, which the integration sets for every enum sensor with these states; a theme that sets `state-sensor-enum-<color>-color` overrides them.
+
 ## A CheerLights light
 
 Each Wi-Fi or Bluetooth light is a device with these entities.

@@ -8,8 +8,11 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS, CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.typing import ConfigType
 
+from . import history_colors
 from .bluetooth_light import BluetoothLightCoordinator
 from .const import CONF_KIND, CONF_NAME, DOMAIN, KIND_BLUETOOTH, KIND_COLOR, KIND_WIFI
 from .control import BluetoothControl, LightControl, WifiControl
@@ -34,6 +37,14 @@ class LightRuntime:
 
 
 type CheerLightsConfigEntry = ConfigEntry[ColorRuntime | LightRuntime]
+
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    history_colors.async_register(hass)
+    return True
 
 
 def _platforms(entry: ConfigEntry) -> list[Platform]:
