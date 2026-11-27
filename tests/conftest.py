@@ -19,8 +19,12 @@ SET_AT = datetime(2026, 11, 27, 12, 0, tzinfo=UTC)
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Loads this integration from custom_components in every test."""
+def auto_enable_custom_integrations(enable_custom_integrations: None, mock_bluetooth: None) -> None:
+    """Loads this integration from custom_components in every test.
+
+    The integration depends on Home Assistant's Bluetooth, so every test that sets it up starts Bluetooth too;
+    mock_bluetooth keeps that from reaching for a real adapter, which the test harness blocks.
+    """
 
 
 class FakeFeed:
