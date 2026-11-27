@@ -1,0 +1,197 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add CheerLights",
+        "description": "CheerLights is a global network of lights that all show the same color, set by anyone on the CheerLights Discord or on Bluesky.",
+        "menu_options": {
+          "color": "The CheerLights color, for automations and for your own lights to follow",
+          "wifi": "A CheerLights Wi-Fi light, by its address",
+          "bluetooth_pick": "A CheerLights Bluetooth light nearby"
+        }
+      },
+      "wifi": {
+        "title": "Add a CheerLights Wi-Fi light",
+        "description": "Lights on the same network usually appear on their own. To add one by hand, enter its address.",
+        "data": {
+          "host": "Address"
+        },
+        "data_description": {
+          "host": "Such as cheerlights-6b70.local or 192.168.1.40. The light prints both with `about` on its USB console."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Add {name}?",
+        "description": "{name} is a CheerLights Wi-Fi light ({board}) at {host}."
+      },
+      "bluetooth_confirm": {
+        "title": "Add {name}?",
+        "description": "{name} is a CheerLights Bluetooth light. Home Assistant will keep a connection to it and send it the CheerLights color, the way the CheerLights app does."
+      },
+      "bluetooth_pick": {
+        "title": "Add a CheerLights Bluetooth light",
+        "data": {
+          "address": "Light"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The light did not answer at that address. Check that it is on, set to Wi-Fi, and on the same network as Home Assistant."
+    },
+    "abort": {
+      "already_configured": "This is already added.",
+      "cannot_connect": "The light did not answer.",
+      "not_supported": "This light uses a newer version of the CheerLights API. Update this integration.",
+      "no_bluetooth_lights": "Home Assistant does not see a CheerLights Bluetooth light. Check that the light is on, set up, and in range of a Bluetooth adapter or an ESPHome Bluetooth proxy."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lights that follow CheerLights",
+        "description": "When the Follow switch is on, these lights change to each new CheerLights color.",
+        "data": {
+          "lights": "Lights",
+          "only_on": "Only change lights that are already on",
+          "colors": "Colors"
+        },
+        "data_description": {
+          "only_on": "Leave this on so a light never comes on by itself at night.",
+          "colors": "LED strips show some published colors badly: pink looks almost white and green dim. The LED values are the ones CheerLights lights use."
+        }
+      }
+    }
+  },
+  "selector": {
+    "colors": {
+      "options": {
+        "published": "As published, for bulbs",
+        "led": "Tuned for LED strips"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "color": {
+        "name": "Color",
+        "state": {
+          "red": "Red",
+          "green": "Green",
+          "blue": "Blue",
+          "cyan": "Cyan",
+          "white": "White",
+          "oldlace": "Old lace",
+          "purple": "Purple",
+          "magenta": "Magenta",
+          "yellow": "Yellow",
+          "orange": "Orange",
+          "pink": "Pink"
+        },
+        "state_attributes": {
+          "hex": { "name": "Hex" },
+          "rgb_color": { "name": "RGB" },
+          "led_rgb_color": { "name": "RGB for LEDs" }
+        }
+      },
+      "set_at": {
+        "name": "Color set"
+      }
+    },
+    "binary_sensor": {
+      "connected": {
+        "name": "Connected",
+        "state_attributes": {
+          "source": {
+            "name": "Source",
+            "state": {
+              "mqtt": "MQTT",
+              "thingspeak": "ThingSpeak"
+            }
+          }
+        }
+      }
+    },
+    "switch": {
+      "follow": {
+        "name": "Follow"
+      },
+      "text_on": {
+        "name": "Scrolling text"
+      }
+    },
+    "select": {
+      "mode": {
+        "name": "Mode",
+        "state": {
+          "cheerlights": "CheerLights",
+          "fun": "Fun"
+        }
+      },
+      "text_letters": {
+        "name": "Letters",
+        "state": {
+          "auto": "Auto",
+          "white": "White",
+          "dark": "Dark"
+        }
+      },
+      "text_turn": {
+        "name": "Turn letters",
+        "state": {
+          "0": "Upright",
+          "90": "90°",
+          "180": "180°",
+          "270": "270°"
+        }
+      }
+    },
+    "text": {
+      "text": {
+        "name": "Words"
+      }
+    },
+    "number": {
+      "speed": {
+        "name": "Speed"
+      },
+      "text_speed": {
+        "name": "Text speed"
+      }
+    },
+    "button": {
+      "blink": {
+        "name": "Blink"
+      }
+    }
+  },
+  "exceptions": {
+    "unreachable": {
+      "message": "The CheerLights light at {host} did not answer."
+    },
+    "refused": {
+      "message": "The light did not take that change: {reason}"
+    },
+    "no_blink": {
+      "message": "This light cannot blink. Update its firmware."
+    },
+    "no_on_off": {
+      "message": "This light cannot be turned off from Home Assistant. Update its firmware to 0.8.0 or later."
+    },
+    "no_light_controls": {
+      "message": "This light has no brightness or animation controls. Update its firmware."
+    },
+    "no_text": {
+      "message": "This light cannot scroll words."
+    },
+    "no_words": {
+      "message": "Set the words first."
+    },
+    "not_connected": {
+      "message": "Home Assistant is not connected to {name} right now."
+    },
+    "unknown_effect": {
+      "message": "This light has no animation called {effect}."
+    }
+  }
+}

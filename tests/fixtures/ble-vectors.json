@@ -1,0 +1,475 @@
+{
+  "version": 1,
+  "frame": [
+    {
+      "name": "orange, fresh",
+      "stale": false,
+      "paletteIndex": 9,
+      "rgb": "ffa500",
+      "sequence": 513,
+      "ageMinutes": 0,
+      "bytes": "1009ffa5000102000000"
+    },
+    {
+      "name": "green, stale after 90 minutes",
+      "stale": true,
+      "paletteIndex": 1,
+      "rgb": "008000",
+      "sequence": 1,
+      "ageMinutes": 90,
+      "bytes": "110100800001005a0000"
+    },
+    {
+      "name": "off-palette color, maximum counters",
+      "stale": false,
+      "paletteIndex": 255,
+      "rgb": "123456",
+      "sequence": 65535,
+      "ageMinutes": 65535,
+      "bytes": "10ff123456ffffffff00"
+    }
+  ],
+  "frameNewer": [
+    {
+      "name": "orange from a newer phone, two bytes longer",
+      "stale": false,
+      "paletteIndex": 9,
+      "rgb": "ffa500",
+      "sequence": 513,
+      "ageMinutes": 0,
+      "bytes": "1009ffa5000102000000abcd"
+    }
+  ],
+  "info": [
+    {
+      "name": "firmware 0.1.0 with display and off control",
+      "protocol": 1,
+      "firmware": "0.1.0",
+      "display": true,
+      "offControl": true,
+      "bytes": "0100010003"
+    },
+    {
+      "name": "firmware 0.2.0 with display, off control, and light",
+      "protocol": 1,
+      "firmware": "0.2.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "bytes": "0100020007"
+    },
+    {
+      "name": "firmware 0.4.0, set up, with display, off control, and light",
+      "protocol": 1,
+      "firmware": "0.4.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "needsSetup": false,
+      "bytes": "0100040007"
+    },
+    {
+      "name": "firmware 0.4.0, not set up yet",
+      "protocol": 1,
+      "firmware": "0.4.0",
+      "display": false,
+      "offControl": false,
+      "light": true,
+      "needsSetup": true,
+      "bytes": "010004000c"
+    },
+    {
+      "name": "firmware 0.5.0 on a T-Display, with display, light, identify, and its board",
+      "protocol": 1,
+      "firmware": "0.5.0",
+      "display": true,
+      "offControl": false,
+      "light": true,
+      "needsSetup": false,
+      "identify": true,
+      "board": "LilyGO T-Display, 1.14 inch screen",
+      "bytes": "0100050015224c696c79474f20542d446973706c61792c20312e313420696e63682073637265656e"
+    },
+    {
+      "name": "firmware 0.5.0, wired by hand",
+      "protocol": 1,
+      "firmware": "0.5.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "needsSetup": false,
+      "identify": true,
+      "board": "Custom",
+      "bytes": "010005001706437573746f6d"
+    },
+    {
+      "name": "firmware 0.7.0 on a grid that scrolls text",
+      "protocol": 1,
+      "firmware": "0.7.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "needsSetup": false,
+      "identify": true,
+      "text": true,
+      "board": "Waveshare ESP32-S3-Matrix, 8x8",
+      "bytes": "01000700371e5761766573686172652045535033322d53332d4d61747269782c20387838"
+    },
+    {
+      "name": "firmware 0.8.0 on a grid, turned off and on over the air",
+      "protocol": 1,
+      "firmware": "0.8.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "needsSetup": false,
+      "identify": true,
+      "text": true,
+      "onOff": true,
+      "board": "Waveshare ESP32-S3-Matrix, 8x8",
+      "bytes": "01000800771e5761766573686172652045535033322d53332d4d61747269782c20387838"
+    }
+  ],
+  "infoNewer": [
+    {
+      "name": "a newer firmware with a capability bit this reader does not know and a field after the board",
+      "protocol": 1,
+      "firmware": "0.9.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "identify": true,
+      "board": "Matrix",
+      "bytes": "0100090097064d61747269782a"
+    },
+    {
+      "name": "a board name cut short, read as no board",
+      "protocol": 1,
+      "firmware": "0.9.0",
+      "display": true,
+      "offControl": true,
+      "light": true,
+      "identify": true,
+      "bytes": "0100090017064d6174"
+    }
+  ],
+  "bluefruit": [
+    {
+      "name": "orange",
+      "rgb": "ffa500",
+      "bytes": "2143ffa500f7"
+    }
+  ],
+  "light": [
+    {
+      "name": "full brightness, solid, middle speed",
+      "brightness": 255,
+      "effect": 0,
+      "speed": 128,
+      "bytes": "01ff0080"
+    },
+    {
+      "name": "dim breathe, slowest",
+      "brightness": 1,
+      "effect": 1,
+      "speed": 1,
+      "bytes": "01010101"
+    },
+    {
+      "name": "full brightness, solid, middle speed, on",
+      "brightness": 255,
+      "effect": 0,
+      "speed": 128,
+      "on": true,
+      "bytes": "01ff008001"
+    },
+    {
+      "name": "dim breathe, slowest, off",
+      "brightness": 1,
+      "effect": 1,
+      "speed": 1,
+      "on": false,
+      "bytes": "0101010100"
+    }
+  ],
+  "lightNewer": [
+    {
+      "name": "dim breathe and on from a newer phone, with flag bits this reader does not know and one byte longer",
+      "brightness": 1,
+      "effect": 1,
+      "speed": 1,
+      "on": true,
+      "bytes": "0101010107ab"
+    }
+  ],
+  "lightRejected": [
+    {
+      "name": "too short",
+      "bytes": "01ff00"
+    },
+    {
+      "name": "unknown version",
+      "bytes": "02ff0080"
+    }
+  ],
+  "lightClamped": [
+    {
+      "name": "zero brightness and speed read as 1",
+      "bytes": "01000300",
+      "brightness": 1,
+      "effect": 3,
+      "speed": 1
+    }
+  ],
+  "effects": [
+    {
+      "name": "firmware 0.3.0",
+      "entries": [
+        {
+          "id": 0,
+          "flags": 1,
+          "name": "Solid"
+        },
+        {
+          "id": 1,
+          "flags": 1,
+          "name": "Breathe"
+        },
+        {
+          "id": 2,
+          "flags": 1,
+          "name": "Sparkle"
+        },
+        {
+          "id": 3,
+          "flags": 1,
+          "name": "Ripple"
+        },
+        {
+          "id": 4,
+          "flags": 0,
+          "name": "Rainbow"
+        }
+      ],
+      "bytes": "030508000105536f6c69640a010107427265617468650a020107537061726b6c6509030106526970706c650a0400075261696e626f77"
+    },
+    {
+      "name": "firmware 0.6.0 on a grid with a motion sensor, which adds Flow",
+      "entries": [
+        {
+          "id": 0,
+          "flags": 1,
+          "name": "Solid"
+        },
+        {
+          "id": 1,
+          "flags": 1,
+          "name": "Breathe"
+        },
+        {
+          "id": 2,
+          "flags": 1,
+          "name": "Sparkle"
+        },
+        {
+          "id": 3,
+          "flags": 1,
+          "name": "Ripple"
+        },
+        {
+          "id": 4,
+          "flags": 0,
+          "name": "Rainbow"
+        },
+        {
+          "id": 7,
+          "flags": 1,
+          "name": "Flow"
+        }
+      ],
+      "bytes": "030608000105536f6c69640a010107427265617468650a020107537061726b6c6509030106526970706c650a0400075261696e626f7707070104466c6f77"
+    }
+  ],
+  "effectsNewer": [
+    {
+      "name": "a newer firmware: a flag bit this reader does not know, an entry two bytes longer, and a byte after the list",
+      "entries": [
+        {
+          "id": 0,
+          "flags": 1,
+          "name": "Solid"
+        },
+        {
+          "id": 9,
+          "flags": 129,
+          "name": "Glitter"
+        }
+      ],
+      "bytes": "030208000105536f6c69640c098107476c6974746572aabbff"
+    }
+  ],
+  "identify": [
+    {
+      "name": "blink",
+      "bytes": "01"
+    }
+  ],
+  "identifyRejected": [
+    {
+      "name": "empty",
+      "bytes": ""
+    },
+    {
+      "name": "unknown version",
+      "bytes": "02"
+    }
+  ],
+  "text": [
+    {
+      "name": "Hello, on, auto letters, middle speed, upright",
+      "message": "Hello",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "refusal": 0,
+      "bytes": "010380ffffff000548656c6c6f"
+    },
+    {
+      "name": "off, dark letters, slow, turned 90 degrees, after a write that was too long",
+      "message": "Go team",
+      "on": false,
+      "auto": false,
+      "rgb": "000000",
+      "speed": 24,
+      "turn": 90,
+      "refusal": 2,
+      "bytes": "0104180000000207476f207465616d"
+    },
+    {
+      "name": "no words",
+      "message": "",
+      "on": false,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "refusal": 0,
+      "bytes": "010280ffffff0000"
+    }
+  ],
+  "textNewer": [
+    {
+      "name": "Hello from a newer light, two bytes longer",
+      "message": "Hello",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "refusal": 0,
+      "bytes": "010380ffffff000548656c6c6fabcd"
+    }
+  ],
+  "textWrite": [
+    {
+      "name": "an accent and a curly quote, as a phone keyboard types them",
+      "typed": "Café ’24",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "bytes": "010380ffffff000b436166c3a920e280993234",
+      "kept": "Cafe '24",
+      "keptOn": true,
+      "keptSpeed": 128,
+      "refusal": 0
+    },
+    {
+      "name": "white letters turned 270 degrees, fastest",
+      "typed": "GO",
+      "on": true,
+      "auto": false,
+      "rgb": "ffffff",
+      "speed": 255,
+      "turn": 270,
+      "bytes": "010dffffffff0002474f",
+      "kept": "GO",
+      "keptOn": true,
+      "keptSpeed": 255,
+      "refusal": 0
+    },
+    {
+      "name": "no words turn the text off",
+      "typed": "",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "bytes": "010380ffffff0000",
+      "kept": "",
+      "keptOn": false,
+      "keptSpeed": 128,
+      "refusal": 0
+    },
+    {
+      "name": "zero speed reads as 1",
+      "typed": "Hi",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 0,
+      "turn": 0,
+      "bytes": "010300ffffff00024869",
+      "kept": "Hi",
+      "keptOn": true,
+      "keptSpeed": 1,
+      "refusal": 0
+    },
+    {
+      "name": "a character the font does not have",
+      "typed": "Hi 🎄",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "bytes": "010380ffffff0007486920f09f8e84",
+      "kept": null,
+      "keptOn": null,
+      "keptSpeed": null,
+      "refusal": 1
+    },
+    {
+      "name": "65 characters",
+      "typed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "bytes": "010380ffffff00416161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161616161",
+      "kept": null,
+      "keptOn": null,
+      "keptSpeed": null,
+      "refusal": 2
+    }
+  ],
+  "textRejected": [
+    {
+      "name": "too short",
+      "bytes": "010380ffffff00"
+    },
+    {
+      "name": "unknown version",
+      "bytes": "020380ffffff0000"
+    },
+    {
+      "name": "message cut short",
+      "bytes": "010380ffffff00054865"
+    }
+  ]
+}

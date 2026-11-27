@@ -1,0 +1,30 @@
+{
+  "entity": {
+    "sensor": {
+      "color": { "default": "mdi:palette" },
+      "set_at": { "default": "mdi:clock-outline" }
+    },
+    "switch": {
+      "follow": {
+        "default": "mdi:lightbulb-group",
+        "state": { "off": "mdi:lightbulb-group-off" }
+      },
+      "text_on": {
+        "default": "mdi:message-text",
+        "state": { "off": "mdi:message-off-outline" }
+      }
+    },
+    "select": {
+      "mode": { "default": "mdi:palette-swatch-variant" },
+      "text_letters": { "default": "mdi:format-color-text" },
+      "text_turn": { "default": "mdi:format-rotate-90" }
+    },
+    "text": {
+      "text": { "default": "mdi:form-textbox" }
+    },
+    "number": {
+      "speed": { "default": "mdi:speedometer" },
+      "text_speed": { "default": "mdi:speedometer-medium" }
+    }
+  }
+}

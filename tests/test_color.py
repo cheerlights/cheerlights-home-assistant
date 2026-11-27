@@ -1,0 +1,125 @@
+"""The color entry: its entities, the shared feed, and lights that follow."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+from homeassistant import config_entries
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component.common import async_mock_service
+
+from custom_components.cheerlights.colors import parse_hex
+from custom_components.cheerlights.const import DOMAIN
+from custom_components.cheerlights.feed import Reading
+
+from .conftest import SET_AT
+
+
+async def _add_color(hass: HomeAssistant):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    assert result["type"] is FlowResultType.MENU
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "color"})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    return result["result"]
+
+
+async def test_the_color_and_when_it_was_set(hass: HomeAssistant, feed) -> None:
+    entry = await _add_color(hass)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get("sensor.cheerlights_color").state == STATE_UNAVAILABLE  # nothing heard yet
+
+    feed().live()
+    feed().push("#ffa500")
+    await hass.async_block_till_done()
+    color = hass.states.get("sensor.cheerlights_color")
+    assert color.state == "orange"
+    assert color.attributes["hex"] == "#ffa500"
+    assert color.attributes["rgb_color"] == [255, 165, 0]
+    assert color.attributes["led_rgb_color"] == [255, 64, 0]
+    assert "pink" in color.attributes["options"]
+    assert hass.states.get("sensor.cheerlights_color_set").state == SET_AT.isoformat()
+    connected = hass.states.get("binary_sensor.cheerlights_connected")
+    assert connected.state == STATE_ON and connected.attributes["source"] == "mqtt"
+
+    feed().live(None)
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.cheerlights_connected").state == STATE_OFF
+    assert hass.states.get("sensor.cheerlights_color").state == "orange"  # the last color stays
+
+
+async def test_the_last_color_is_kept_across_a_restart(hass: HomeAssistant, feed, hass_storage) -> None:
+    hass_storage["cheerlights.color"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": "cheerlights.color",
+        "data": {"hex": "#ffa500", "set_at": SET_AT.isoformat()},
+    }
+    entry = await _add_color(hass)
+    assert feed().known == Reading(parse_hex("#ffa500"), SET_AT)
+    # A new color is saved for the next start, and a reload hands it to the new feed straight from memory.
+    feed().push("#0000ff", SET_AT + timedelta(minutes=5))
+    await hass.async_block_till_done()
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert feed().known == Reading(parse_hex("#0000ff"), SET_AT + timedelta(minutes=5))
+
+
+async def test_only_one_color_entry(hass: HomeAssistant, feed) -> None:
+    await _add_color(hass)
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "color"})
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "already_configured"
+
+
+async def test_unloading_stops_the_feed(hass: HomeAssistant, feed) -> None:
+    entry = await _add_color(hass)
+    started = feed()
+    assert started.running
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert started.cancelled
+    # Loaded again, it starts a feed of its own.
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert feed() is not started and feed().running
+
+
+async def test_follow_sets_the_chosen_lights_that_are_on(hass: HomeAssistant, feed) -> None:
+    entry = await _add_color(hass)
+    calls = async_mock_service(hass, "light", "turn_on")
+    hass.states.async_set("light.porch", STATE_ON)
+    hass.states.async_set("light.desk", STATE_OFF)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"lights": ["light.porch", "light.desk"], "only_on": True, "colors": "published"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+
+    feed().push("#ff0000")
+    await hass.async_block_till_done()
+    assert calls == []  # Follow is off
+
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    assert len(calls) == 1
+    assert calls[0].data["entity_id"] == ["light.porch"]  # the desk lamp is off and stays off
+    assert calls[0].data["rgb_color"] == [255, 0, 0]
+
+    feed().push("#ffc0cb", SET_AT + timedelta(minutes=1))
+    await hass.async_block_till_done()
+    assert len(calls) == 2 and calls[1].data["rgb_color"] == [255, 192, 203]
+
+    # Tuned for LED strips: pink goes out as the LED pink.
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "colors": "led", "only_on": False})
+    feed().push("#ffc0cb", SET_AT + timedelta(minutes=2))
+    await hass.async_block_till_done()
+    assert calls[2].data["rgb_color"] == [255, 36, 84]
+    assert calls[2].data["entity_id"] == ["light.porch", "light.desk"]
+
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    feed().push("#0000ff", SET_AT + timedelta(minutes=3))
+    await hass.async_block_till_done()
+    assert len(calls) == 3

@@ -1,0 +1,20 @@
+[project]
+name = "cheerlights-home-assistant"
+version = "0.1.0"
+description = "CheerLights for Home Assistant"
+requires-python = ">=3.14.2"
+license = "MIT"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "RUF"]
+# Home Assistant entities declare _attr_ lists on the class, as its own integrations do.
+ignore = ["RUF012"]

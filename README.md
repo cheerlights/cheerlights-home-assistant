@@ -1,0 +1,89 @@
+# CheerLights for Home Assistant
+
+The CheerLights color in Home Assistant, your own lights following it, and CheerLights Wi-Fi and Bluetooth lights as devices.
+
+[![Release](https://img.shields.io/github/v/release/cheerlights/cheerlights-home-assistant)](https://github.com/cheerlights/cheerlights-home-assistant/releases) [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.3%2B-blue)](hacs.json) [![Validate](https://github.com/cheerlights/cheerlights-home-assistant/actions/workflows/validate.yaml/badge.svg)](https://github.com/cheerlights/cheerlights-home-assistant/actions/workflows/validate.yaml) [![License: MIT](https://img.shields.io/badge/license-MIT-yellow)](LICENSE)
+
+![The CheerLights service in Home Assistant 2026.11: the Follow switch on, the Color sensor at Orange, set 9 minutes ago, and the feed connected](docs/images/cheerlights-device.png)
+
+[CheerLights](https://cheerlights.com) is a global network of lights that all show the same color, set by anyone on the [CheerLights Discord](https://cheerlights.com/discord) or on [Bluesky](https://bsky.app/profile/cheerlights.bsky.social).
+This integration brings that color into Home Assistant as a sensor, pushed over MQTT as it changes, with no YAML.
+A Follow switch keeps any lights you pick on the current color.
+Lights running the [CheerLights ESP32 firmware](https://github.com/cheerlights/cheerlights-esp32) are found on their own, over mDNS on Wi-Fi or by Bluetooth, and become devices you control.
+
+The integration is not yet in the Marketplace catalog, so install it from its link.
+
+## Quick start
+
+1. Install it from its link:
+
+   ```text
+   https://github.com/cheerlights/cheerlights-home-assistant
+   ```
+
+   - Home Assistant 2026.11 or later: open Settings, Marketplace, choose Add from link, and paste it.
+     The Marketplace asks you to sign in to GitHub for a link.
+   - Home Assistant 2026.3 to 2026.10 with HACS: open HACS, Custom repositories, paste it with the type Integration, then download CheerLights.
+2. Restart Home Assistant.
+3. Open Settings, Devices and services, Add integration, and pick CheerLights, then The CheerLights color.
+
+Within a second you have `sensor.cheerlights_color` with the color everyone sees.
+CheerLights Wi-Fi lights on the same network appear under Discovered; Bluetooth lights appear when a Bluetooth adapter or an ESPHome Bluetooth proxy hears them.
+
+## Example
+
+Someone set the color to orange, and a few minutes later Home Assistant 2026.11.3 showed these states and attributes, read on 2026-11-27.
+
+```text
+sensor.cheerlights_color: orange
+  hex: "#ffa500"
+  rgb_color: [255, 165, 0]
+  led_rgb_color: [255, 64, 0]
+sensor.cheerlights_color_set: 2026-11-27T16:43:25+00:00
+binary_sensor.cheerlights_connected: on (source: mqtt)
+```
+
+The state is one of the eleven CheerLights colors, so an automation can trigger on a color by picking it from a list.
+`led_rgb_color` is the value CheerLights lights send to LED strips, where some published colors look wrong.
+
+## Features
+
+- The color as an enum sensor, with its hex and RGB values, the RGB tuned for LED strips, and a sensor for when it was set.
+- Push over MQTT from `mqtt.cheerlights.com`, the current color on connect, and ThingSpeak while MQTT is out of reach.
+- A Follow switch: the lights you pick change to each new color, and by default only the lights that are already on.
+- CheerLights Wi-Fi lights found over mDNS, followed to a new address, and checked every 10 seconds.
+- CheerLights Bluetooth lights found by their service, with Home Assistant sending them the color as the CheerLights app does.
+- For each light: on and off, a color of your own (fun mode), brightness, the light's animations, speed, scrolling words on a grid, and Blink.
+- Read-only for the shared color: setting it stays with Discord, Bluesky, and the CheerLights app.
+
+## Limits
+
+- Turning a light off from Home Assistant needs firmware 0.8.0 or later; older lights show as always on.
+- A Bluetooth light needs a Bluetooth adapter or an ESPHome Bluetooth proxy in range, and each one keeps an active connection; an ESPHome proxy holds three by default.
+- A phone running the CheerLights app and Home Assistant can both hold a Bluetooth light; the last one to write wins.
+- The CheerLights broker has no TLS port, so the color arrives over plain MQTT on port 1883.
+- Tested on Home Assistant 2026.3.4 and 2026.11.3 with a live feed and with lights simulated to the firmware's documented API and profile; not yet with real lights.
+
+## Documentation
+
+- [Tutorial](docs/tutorial.md): from installing to your porch lights following the color, a CheerLights light as a device, and three automations.
+- [Entities](docs/entities.md): every entity for the color and for each light, with its attributes.
+- [Follow the color](docs/follow.md): picking lights, the options, and an automation instead.
+- [Bluetooth lights](docs/bluetooth.md): adapters, ESPHome proxies, and sharing a light with the app.
+- [How it works](docs/how-it-works.md): the feed, when a color counts as set, and what happens when the network drops.
+
+## Development
+
+The tests run Home Assistant's test harness in Docker, on Home Assistant 2026.3 and 2026.10:
+
+```bash
+sh scripts/test.sh 2026.10
+sh scripts/test.sh 2026.3
+```
+
+`uv run scripts/mutants.py` plants six bugs and checks the tests catch each one.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
+CheerLights is a project by Hans Scharler.
