@@ -39,7 +39,7 @@ MUTANTS = [
     (
         "a repeated retained color counts as a new set",
         "feed.py",
-        "        if self.reading is not None and self.reading.color == color:\n            return\n",
+        "        if self.reading is not None and self.reading.color == color:\n            self._publish_known()\n            return\n",
         "",
     ),
     ("the stale flag is inverted", "bluetooth_light.py", "age, not state.status.live)", "age, state.status.live)"),
