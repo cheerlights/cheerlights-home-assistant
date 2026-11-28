@@ -7,6 +7,7 @@ from collections.abc import AsyncGenerator, Callable, Generator
 from datetime import UTC, datetime
 from unittest.mock import patch
 
+import aiomqtt
 import pytest
 from aiohttp import web
 
@@ -25,6 +26,24 @@ def auto_enable_custom_integrations(enable_custom_integrations: None, mock_bluet
     The integration depends on Home Assistant's Bluetooth, so every test that sets it up starts Bluetooth too;
     mock_bluetooth keeps that from reaching for a real adapter, which the test harness blocks.
     """
+
+
+@pytest.fixture(autouse=True)
+def no_real_broker(request: pytest.FixtureRequest) -> Generator[None]:
+    """Fails a test that lets the integration reach for mqtt.cheerlights.com instead of using the feed fixture.
+
+    The test harness blocks the connection anyway, but the client it leaves behind is cleaned up later, after its
+    event loop has closed, and shows up as a warning in whichever test is running then.
+    """
+    tried: list[tuple[object, ...]] = []
+
+    def client(*args: object, **_kwargs: object) -> None:
+        tried.append(args)
+        raise aiomqtt.MqttError("tests never connect to the real broker")
+
+    with patch.object(aiomqtt, "Client", client):
+        yield
+    assert not tried, f"{request.node.name} connected to the real broker {tried[0]}; give it the feed fixture"
 
 
 class FakeFeed:

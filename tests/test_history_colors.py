@@ -26,7 +26,7 @@ def test_every_color_gets_its_own_color() -> None:
         assert f"--state-sensor-enum-{name}-color:{value};" in history_colors.SCRIPT
 
 
-async def test_the_frontend_loads_the_script(hass: HomeAssistant, hass_client_no_auth) -> None:
+async def test_the_frontend_loads_the_script(hass: HomeAssistant, hass_client_no_auth, feed) -> None:
     assert await async_setup_component(hass, "http", {})
     hass.config.components.add("frontend")  # stands in for the frontend, which the test harness does not ship
     with patch("homeassistant.components.frontend.add_extra_js_url") as add:
@@ -42,7 +42,7 @@ async def test_the_frontend_loads_the_script(hass: HomeAssistant, hass_client_no
     assert await response.text() == history_colors.SCRIPT
 
 
-async def test_no_web_server_no_script(hass: HomeAssistant) -> None:
+async def test_no_web_server_no_script(hass: HomeAssistant, feed) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": "color"})
     await hass.async_block_till_done()
