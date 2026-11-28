@@ -44,7 +44,7 @@ The state is one of the eleven CheerLights colors, so an automation can trigger 
 - The color as an enum sensor, with its hex and RGB values, the RGB tuned for LED strips, and a sensor for when it was set.
 - History and Activity show each color in its own color, on Home Assistant 2026.12 or later.
 - Push over MQTT from `mqtt.cheerlights.com`, the current color on connect, and ThingSpeak while MQTT is out of reach.
-- A Follow switch: the lights you pick change to each new color, and by default only the lights that are already on.
+- A Follow switch: the lights you pick change to each new color and take the current one when they come on; by default only lights that are on change.
 - CheerLights Wi-Fi lights found over mDNS, followed to a new address, and checked every 10 seconds.
 - CheerLights Bluetooth lights found by their service, with Home Assistant sending them the color as the CheerLights app does.
 - For each light: on and off, a color of your own (fun mode), brightness, the light's animations, speed, scrolling words on a grid, and Blink.

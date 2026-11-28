@@ -59,7 +59,7 @@ To see it change, set the color on the [CheerLights Discord](https://cheerlights
 2. Under Lights, add the lights that should follow.
    The example adds `light.front_porch_1`, `light.front_porch_2`, and `light.cheerlights`, the Hue lamp.
 3. Leave Only change lights that are already on set.
-   The porch bulbs come on at sunset by their own schedule, so they show the CheerLights color in the evening and nothing turns them on at night.
+   The porch bulbs come on at sunset by their own schedule and take the current color as they come on, so they show the CheerLights color in the evening and nothing turns them on at night.
 4. Leave Colors at As published, for bulbs.
 5. Choose Submit, then turn on `switch.cheerlights_follow`.
 
