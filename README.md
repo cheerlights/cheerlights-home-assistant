@@ -11,21 +11,14 @@ This integration brings that color into Home Assistant as a sensor, pushed over 
 A Follow switch keeps any lights you pick on the current color.
 Lights running the [CheerLights ESP32 firmware](https://github.com/cheerlights/cheerlights-esp32) are found on their own, over mDNS on Wi-Fi or by Bluetooth, and become devices you control.
 
-The integration is not yet in the Marketplace catalog, so install it from its link.
-
 ## Quick start
 
-1. Install it from its link:
-
-   ```text
-   https://github.com/cheerlights/cheerlights-home-assistant
-   ```
-
-   - Home Assistant 2026.11 or later: open Settings, Marketplace, choose Add from link, and paste it.
-     The Marketplace asks you to sign in to GitHub for a link.
-   - Home Assistant 2026.3 to 2026.10 with HACS: open HACS, Custom repositories, paste it with the type Integration, then download CheerLights.
-2. Restart Home Assistant.
-3. Open Settings, Devices and services, Add integration, and pick CheerLights, then The CheerLights color.
+1. Install CheerLights from the Marketplace:
+   - Home Assistant 2026.11 or later: open Settings, Marketplace, search for CheerLights, and choose Install.
+     No restart is needed.
+   - Home Assistant 2026.3 to 2026.10 with HACS: open HACS, search for CheerLights, download it, and restart Home Assistant.
+2. Open Settings, Devices and services, Add integration, and pick CheerLights, then The CheerLights color.
+   On 2026.11 or later, the Marketplace offers this step as soon as the install finishes.
 
 Within a second you have `sensor.cheerlights_color` with the color everyone sees.
 CheerLights Wi-Fi lights on the same network appear under Discovered; Bluetooth lights appear when a Bluetooth adapter or an ESPHome Bluetooth proxy hears them.

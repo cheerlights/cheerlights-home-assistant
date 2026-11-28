@@ -24,17 +24,15 @@ Use your own lights in their place.
 On Home Assistant 2026.11 or later:
 
 1. Open Settings, then Marketplace.
-2. Choose Add from link, paste `https://github.com/cheerlights/cheerlights-home-assistant`, and choose Add.
-3. The first time, the Marketplace asks you to connect GitHub.
-   It reads public information only.
-4. Open CheerLights in the Marketplace and download it.
-5. Restart Home Assistant.
+   The first time, the Marketplace asks you to agree that community integrations are installed at your own risk.
+2. Search for CheerLights and open it.
+3. Choose Install, then Install again to confirm.
+   No restart is needed.
 
-![The Marketplace's Add from a GitHub link dialog with the CheerLights repository link filled in](images/tutorial-add-from-link.png)
+![CheerLights in the Marketplace: not installed, with version v0.2.0 available to install](images/tutorial-marketplace.png)
 
 On Home Assistant 2026.3 to 2026.10, use HACS instead.
-Open HACS, then the menu, then Custom repositories.
-Add the same link with the type Integration, download CheerLights, and restart Home Assistant.
+Open HACS, search for CheerLights, download it, and restart Home Assistant.
 
 ## 2. Add the CheerLights color
 
