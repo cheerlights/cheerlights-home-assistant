@@ -38,7 +38,8 @@ An entity appears only when the light has what it controls: text needs a grid of
 |---|---|
 | `light.cl_6b70` | On and off, a color of your own, brightness, and the light's animations. Picking a color, or an animation that draws its own colors such as Rainbow, puts the light in fun mode |
 | `select.cl_6b70_mode` | CheerLights follows the color everyone shares; Fun shows your own color on this light only |
-| `text.cl_6b70_words` | Words that scroll over the color, up to 64 characters. Setting words turns the text on; clearing them turns it off. The light keeps them as its font has them, so a curly quote becomes a plain one |
+| `select.cl_6b70_animation` | The light's animations by name, such as Solid, Breathe, Sparkle, Ripple, Rainbow, and Flow on a grid. The same choice as the light's Effect, shown on the device page so it is one tap away. Rainbow and the other animations that draw their own colors put the light in fun mode |
+| `text.cl_6b70_words` | Words that scroll over the color, up to 64 characters. Setting words turns the text on; clearing them turns it off. From firmware 0.9.0 the light keeps accents, curly quotes, and symbols such as ♥; older firmware writes letters without their accents and curly quotes as plain ones |
 | `switch.cl_6b70_scrolling_text` | Whether the words scroll; off keeps them for later |
 | `select.cl_6b70_letters` | Auto, White, or Dark. Auto picks white letters on a dark color and dark letters on a light one |
 | `select.cl_6b70_turn_letters` | Turns the letters 0, 90, 180, or 270 degrees, so they read upright however the grid is mounted |

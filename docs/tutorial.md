@@ -109,11 +109,11 @@ If it does not appear, your network may block the multicast that discovery uses.
 Add it by its address instead: Add integration, CheerLights, A CheerLights Wi-Fi light, by its address.
 The light prints its address with `about` on its USB console, and its page shows it too.
 
-The light becomes a device with on and off, brightness, its animations, a Mode, and Blink.
+The light becomes a device with on and off, brightness, an Animation list, a Mode, and Blink.
 In CheerLights mode it shows the color everyone shares.
 Picking a color for it in Home Assistant puts it in fun mode, showing your color on this light only.
 
-![A CheerLights light as a device: on and off, Mode, and Blink, with its board and firmware](images/tutorial-light-device.png)
+![A CheerLights light as a device: on and off, Animation, Mode, and Blink, with its board and firmware](images/tutorial-light-device.png)
 
 ## 6. Turn the light off at bedtime
 

@@ -48,7 +48,10 @@ The state is one of the eleven CheerLights colors, so an automation can trigger 
 - CheerLights Wi-Fi lights found over mDNS, followed to a new address, and checked every 10 seconds.
 - CheerLights Bluetooth lights found by their service, with Home Assistant sending them the color as the CheerLights app does.
 - For each light: on and off, a color of your own (fun mode), brightness, the light's animations, speed, scrolling words on a grid, and Blink.
+  The animations are in an Animation list on the light's device page, and in its Effect.
 - Read-only for the shared color: setting it stays with Discord, Bluesky, and the CheerLights app.
+
+![A CheerLights Matrix light on firmware 0.9.0 in Home Assistant 2026.11, with its Animation list open: Solid, Breathe, Sparkle, Ripple, Rainbow, and Flow](docs/images/light-animations.png)
 
 ## Limits
 
@@ -56,7 +59,7 @@ The state is one of the eleven CheerLights colors, so an automation can trigger 
 - A Bluetooth light needs a Bluetooth adapter or an ESPHome Bluetooth proxy in range, and each one keeps an active connection; an ESPHome proxy holds three by default.
 - A phone running the CheerLights app and Home Assistant can both hold a Bluetooth light; the last one to write wins.
 - The CheerLights broker has no TLS port, so the color arrives over plain MQTT on port 1883.
-- Tested on Home Assistant 2026.3.4 and 2026.11.3 with the live feed, TP-Link Kasa KL135 bulbs following the color, and a LilyGO T-Display over Wi-Fi.
+- Tested on Home Assistant 2026.3.4 and 2026.11.3 with the live feed, TP-Link Kasa KL135 bulbs following the color, and a LilyGO T-Display and a Waveshare ESP32-S3-Matrix over Wi-Fi.
   Bluetooth lights are tested against a real Waveshare ESP32-S3-Matrix with the integration's wire format, not yet through Home Assistant's own Bluetooth.
 
 ## Documentation
