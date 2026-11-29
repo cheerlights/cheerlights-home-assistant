@@ -357,6 +357,17 @@
       "turn": 0,
       "refusal": 0,
       "bytes": "010280ffffff0000"
+    },
+    {
+      "name": "accents and a symbol, kept as UTF-8",
+      "message": "Zoë ♥",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "refusal": 0,
+      "bytes": "010380ffffff00085a6fc3ab20e299a5"
     }
   ],
   "textNewer": [
@@ -374,7 +385,7 @@
   ],
   "textWrite": [
     {
-      "name": "an accent and a curly quote, as a phone keyboard types them",
+      "name": "an accent and a curly quote, as a phone keyboard types them, kept as typed",
       "typed": "Café ’24",
       "on": true,
       "auto": true,
@@ -382,7 +393,35 @@
       "speed": 128,
       "turn": 0,
       "bytes": "010380ffffff000b436166c3a920e280993234",
-      "kept": "Cafe '24",
+      "kept": "Café ’24",
+      "keptOn": true,
+      "keptSpeed": 128,
+      "refusal": 0
+    },
+    {
+      "name": "the red heart emoji: kept, without the variation selector after it",
+      "typed": "Hi ❤️",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "bytes": "010380ffffff0009486920e29da4efb88f",
+      "kept": "Hi ❤",
+      "keptOn": true,
+      "keptSpeed": 128,
+      "refusal": 0
+    },
+    {
+      "name": "a tree emoji, which the font draws",
+      "typed": "🎄 Merry",
+      "on": true,
+      "auto": true,
+      "rgb": "ffffff",
+      "speed": 128,
+      "turn": 0,
+      "bytes": "010380ffffff000af09f8e84204d65727279",
+      "kept": "🎄 Merry",
       "keptOn": true,
       "keptSpeed": 128,
       "refusal": 0
@@ -431,13 +470,13 @@
     },
     {
       "name": "a character the font does not have",
-      "typed": "Hi 🎄",
+      "typed": "Hi 中",
       "on": true,
       "auto": true,
       "rgb": "ffffff",
       "speed": 128,
       "turn": 0,
-      "bytes": "010380ffffff0007486920f09f8e84",
+      "bytes": "010380ffffff0006486920e4b8ad",
       "kept": null,
       "keptOn": null,
       "keptSpeed": null,
