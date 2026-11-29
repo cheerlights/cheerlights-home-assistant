@@ -121,6 +121,32 @@ async def test_the_light_entity(hass: HomeAssistant, wifi_light) -> None:
         await _call(hass, "light", "turn_on", {"entity_id": LIGHT, "effect": "Disco"})
 
 
+async def test_the_animation_select(hass: HomeAssistant, wifi_light) -> None:
+    """The device page offers the light's animations by name, the same choice as the light's Effect."""
+    light, port = wifi_light
+    await _add_by_address(hass, port)
+    state = hass.states.get("select.cl_6b70_animation")
+    assert state.state == "Solid"
+    assert state.attributes["options"] == ["Solid", "Breathe", "Sparkle", "Ripple", "Rainbow"]
+
+    await _call(hass, "select", "select_option", {"entity_id": "select.cl_6b70_animation", "option": "Sparkle"})
+    assert light.posts[-1] == {"effect": 2}
+    assert hass.states.get("select.cl_6b70_animation").state == "Sparkle"
+    assert hass.states.get(LIGHT).attributes["effect"] == "Sparkle"
+
+    # Rainbow draws its own colors, so picking it in CheerLights mode moves the light to fun mode.
+    await _call(hass, "select", "select_option", {"entity_id": "select.cl_6b70_animation", "option": "Rainbow"})
+    assert light.posts[-1] == {"mode": "fun", "effect": 4}
+    assert hass.states.get("select.cl_6b70_mode").state == "fun"
+
+    # The light's Effect and the select stay one choice.
+    await _call(hass, "light", "turn_on", {"entity_id": LIGHT, "effect": "Breathe"})
+    assert hass.states.get("select.cl_6b70_animation").state == "Breathe"
+
+    with pytest.raises(HomeAssistantError):
+        await _call(hass, "select", "select_option", {"entity_id": "select.cl_6b70_animation", "option": "Disco"})
+
+
 async def test_scrolling_text_and_the_other_controls(hass: HomeAssistant, wifi_light) -> None:
     light, port = wifi_light
     await _add_by_address(hass, port)

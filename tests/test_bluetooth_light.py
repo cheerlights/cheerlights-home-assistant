@@ -23,7 +23,7 @@ from custom_components.cheerlights import ble_protocol as bp
 from custom_components.cheerlights.const import DOMAIN
 
 from .conftest import SET_AT
-from .fake_lights import FakeGattLight
+from .fake_lights import LED_EFFECTS, FakeGattLight
 
 ADDRESS = "AA:BB:CC:DD:EE:01"
 LIGHT = "light.cl_ee01"
@@ -160,6 +160,11 @@ async def test_fun_mode_on_off_and_the_rest(hass: HomeAssistant, radio: Radio, f
 
     await _call(hass, "button", "press", {"entity_id": "button.cl_ee01_blink"})
     assert light.identifies == 1
+
+    assert hass.states.get("select.cl_ee01_animation").attributes["options"] == [e["name"] for e in LED_EFFECTS]
+    await _call(hass, "select", "select_option", {"entity_id": "select.cl_ee01_animation", "option": "Ripple"})
+    assert bp.parse_light(light.light_writes[-1]).effect == 3
+    assert hass.states.get(LIGHT).attributes["effect"] == "Ripple"
 
 
 async def test_older_firmware_keeps_its_four_byte_light(hass: HomeAssistant, radio: Radio, feed) -> None:

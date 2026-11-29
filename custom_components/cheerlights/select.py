@@ -1,4 +1,4 @@
-"""A light's mode, and how its scrolling words look."""
+"""A light's mode, its animation, and how its scrolling words look."""
 
 from __future__ import annotations
 
@@ -19,6 +19,8 @@ async def async_setup_entry(
     runtime = entry.runtime_data
     assert isinstance(runtime, LightRuntime)
     entities: list[SelectEntity] = [ModeSelect(entry, "mode")]
+    if runtime.control.effects:
+        entities.append(AnimationSelect(entry, "animation"))
     if runtime.control.has_text:
         entities += [LettersSelect(entry, "text_letters"), TurnSelect(entry, "text_turn")]
     async_add_entities(entities)
@@ -35,6 +37,23 @@ class ModeSelect(LightDeviceEntity, SelectEntity):
 
     async def async_select_option(self, option: str) -> None:
         await self.control.async_change(mode=option)
+
+
+class AnimationSelect(LightDeviceEntity, SelectEntity):
+    """The light's animations, by the names the light gives them; the same choice as the light's Effect."""
+
+    @property
+    def options(self) -> list[str]:
+        return [e.name for e in self.control.effects]
+
+    @property
+    def current_option(self) -> str | None:
+        current = self.control.effect
+        return next((e.name for e in self.control.effects if e.id == current), None)
+
+    async def async_select_option(self, option: str) -> None:
+        effect_id = next(e.id for e in self.control.effects if e.name == option)
+        await self.control.async_change(effect=effect_id)
 
 
 class LettersSelect(LightDeviceEntity, SelectEntity):

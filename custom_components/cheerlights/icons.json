@@ -16,6 +16,7 @@
     },
     "select": {
       "mode": { "default": "mdi:palette-swatch-variant" },
+      "animation": { "default": "mdi:animation-play" },
       "text_letters": { "default": "mdi:format-color-text" },
       "text_turn": { "default": "mdi:format-rotate-90" }
     },
