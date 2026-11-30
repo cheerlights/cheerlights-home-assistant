@@ -18,6 +18,7 @@ from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 
 from custom_components.cheerlights import ble_protocol as bp
 from custom_components.cheerlights.const import DOMAIN
@@ -190,6 +191,23 @@ async def test_out_of_range_and_back(hass: HomeAssistant, radio: Radio, feed) ->
     del radio.lights[ADDRESS]
     radio.drop()
     await _until(hass, lambda: hass.states.get(LIGHT).state == STATE_UNAVAILABLE)
+
+
+async def test_new_firmware_shows_on_the_device_after_a_reconnect(hass: HomeAssistant, radio: Radio, feed) -> None:
+    """A reflash drops the connection; its info is read on every connect, so its device shows the new firmware."""
+    light = FakeGattLight()
+    entry = await _add(hass, radio, feed, light)
+    registry = dr.async_get(hass)
+    [device] = dr.async_entries_for_config_entry(registry, entry.entry_id)
+    assert device.sw_version == "0.8.0"
+    info = bytearray(light.info)
+    info[2] = 9  # major, minor, patch: 0.9.0
+    light.info = bytes(info)
+    connects = radio.connects
+    radio.drop()
+    await _until(hass, lambda: radio.connects == connects + 1)
+    await _until(hass, lambda: registry.async_get(device.id).sw_version == "0.9.0")
+    assert registry.async_get(device.id).sw_version == "0.9.0"
 
 
 async def _until(hass: HomeAssistant, done, steps: int = 200) -> None:

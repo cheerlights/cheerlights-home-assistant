@@ -204,6 +204,47 @@ async def test_unreachable_and_back(hass: HomeAssistant, wifi_light) -> None:
     assert hass.states.get(LIGHT).state == STATE_OFF
 
 
+async def test_new_firmware_shows_on_the_device_after_a_reflash(hass: HomeAssistant, wifi_light) -> None:
+    """A reflash reboots the light, so it drops off and comes back; its device then shows the new firmware.
+
+    Reported by a user: the firmware on the device page stayed old until the integration was reloaded.
+    """
+    light, port = wifi_light
+    entry = await _add_by_address(hass, port)
+    coordinator = entry.runtime_data.coordinator
+    registry = dr.async_get(hass)
+    [device] = dr.async_entries_for_config_entry(registry, entry.entry_id)
+    assert device.sw_version == "0.8.0"
+    light.down = True  # the board reboots into the new firmware
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    light.info["fw"] = "0.9.0"
+    light.down = False
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert registry.async_get(device.id).sw_version == "0.9.0"
+    assert hass.states.get(LIGHT).state == STATE_ON
+
+
+async def test_new_firmware_shows_within_ten_minutes_without_a_missed_poll(
+    hass: HomeAssistant, wifi_light, freezer
+) -> None:
+    """A light that rebooted between two polls never looked unreachable; its info is read again every 10 minutes."""
+    light, port = wifi_light
+    entry = await _add_by_address(hass, port)
+    coordinator = entry.runtime_data.coordinator
+    registry = dr.async_get(hass)
+    [device] = dr.async_entries_for_config_entry(registry, entry.entry_id)
+    light.info["fw"] = "0.9.0"
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert registry.async_get(device.id).sw_version == "0.8.0"  # not read again on every poll
+    freezer.tick(timedelta(minutes=10))
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert registry.async_get(device.id).sw_version == "0.9.0"
+
+
 async def test_older_firmware_without_on_and_off(hass: HomeAssistant, wifi_light) -> None:
     light, port = wifi_light
     del light.state["on"]
