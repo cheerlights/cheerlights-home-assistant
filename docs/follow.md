@@ -12,6 +12,7 @@ The Follow switch makes lights you already have, such as Hue bulbs or a WLED str
 
 The lights change at once to the current color, then to each new one.
 A picked light that comes on later, such as a porch bulb on a timer or a wall switch, takes the current color as it comes on.
+A light added to the list while Follow is on takes the current color when you save the options.
 Turning Follow off leaves them as they are.
 
 CheerLights lights in the list are skipped: in CheerLights mode they follow the color already, and Follow would move them to fun mode.

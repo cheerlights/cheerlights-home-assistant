@@ -163,6 +163,49 @@ async def test_follow_sets_the_chosen_lights_that_are_on(hass: HomeAssistant, fe
     assert len(calls) == 3
 
 
+async def _pick(hass: HomeAssistant, entry, lights: list[str], only_on: bool = True) -> None:
+    """Saves Follow's options through the form, as a person does."""
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"lights": lights, "only_on": only_on, "colors": "published"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+
+async def test_a_light_added_while_follow_is_on_takes_the_color(hass: HomeAssistant, feed) -> None:
+    """A bulb picked while Follow is on changes to the current color when the options are saved."""
+    entry = await _add_color(hass)
+    calls = async_mock_service(hass, "light", "turn_on")
+    hass.states.async_set("light.porch", STATE_ON)
+    hass.states.async_set("light.bulb", STATE_ON, {"rgb_color": [128, 0, 128]})  # on, in its own purple
+    hass.states.async_set("light.lamp", STATE_OFF)
+    hass.states.async_set("light.hall", STATE_OFF)
+    await _pick(hass, entry, ["light.porch"])
+    feed().push("#ff0000")
+    await hass.async_block_till_done()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    assert len(calls) == 1 and calls[0].data["entity_id"] == ["light.porch"]
+
+    await _pick(hass, entry, ["light.porch", "light.bulb", "light.lamp"])
+    # Only the new lights, and of those only the one that is on: the lamp is off and stays off.
+    assert len(calls) == 2
+    assert calls[1].data["entity_id"] == ["light.bulb"] and calls[1].data["rgb_color"] == [255, 0, 0]
+
+    await _pick(hass, entry, ["light.porch", "light.bulb", "light.lamp"])  # saved again, nothing new
+    assert len(calls) == 2
+
+    # With "only lights that are on" turned off, a new light that is off comes on in the color.
+    await _pick(hass, entry, ["light.porch", "light.bulb", "light.lamp", "light.hall"], only_on=False)
+    assert len(calls) == 3 and calls[2].data["entity_id"] == ["light.hall"]
+
+    # With Follow off, a new light keeps its own color.
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    hass.states.async_set("light.desk", STATE_ON)
+    await _pick(hass, entry, ["light.porch", "light.desk"])
+    assert len(calls) == 3
+
+
 async def test_a_light_that_comes_on_takes_the_color(hass: HomeAssistant, feed) -> None:
     """A porch bulb powered at sunset comes on in its own white; with Follow on it takes the CheerLights color."""
     entry = await _add_color(hass)

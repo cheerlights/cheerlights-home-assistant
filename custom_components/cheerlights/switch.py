@@ -49,6 +49,8 @@ class FollowSwitch(ColorEntity, SwitchEntity, RestoreEntity):
         self._applied: Reading | None = None
         # The contexts of Follow's own calls, so a light that Follow turned on is not set a second time.
         self._own: deque[str] = deque(maxlen=16)
+        # The lights picked when the options were last read, so a light picked later can be told apart.
+        self._picked: list[str] = list(entry.options.get(CONF_LIGHTS, []))
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -59,6 +61,16 @@ class FollowSwitch(ColorEntity, SwitchEntity, RestoreEntity):
         self.async_on_remove(
             self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._light_came_on, event_filter=self._is_light_coming_on)
         )
+        self.async_on_remove(self._entry.add_update_listener(self._options_saved))
+
+    async def _options_saved(self, hass: HomeAssistant, entry: CheerLightsConfigEntry) -> None:
+        """A light picked while Follow is on takes the current color at once, not at the next new color."""
+        before = set(self._picked)
+        self._picked = list(entry.options.get(CONF_LIGHTS, []))
+        added = [entity_id for entity_id in self._picked if entity_id not in before]
+        reading = self.coordinator.data.reading
+        if self._attr_is_on and added and reading is not None:
+            await self._apply(reading, added)
 
     @callback
     def _handle_coordinator_update(self) -> None:
