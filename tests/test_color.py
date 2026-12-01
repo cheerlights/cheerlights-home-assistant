@@ -7,7 +7,7 @@ from datetime import timedelta
 from homeassistant import config_entries
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
-from homeassistant.core import CoreState, HomeAssistant, State
+from homeassistant.core import Context, CoreState, HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service, mock_restore_cache
 
@@ -258,5 +258,149 @@ async def test_a_light_that_comes_on_takes_the_color(hass: HomeAssistant, feed) 
     await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
     hass.states.async_set("light.porch", STATE_OFF)
     hass.states.async_set("light.porch", STATE_ON)
+    await hass.async_block_till_done()
+    assert len(calls) == 3
+
+
+# What a WiZ bulb reported on the house Home Assistant: red as Follow set it, and the power-on scene after a replug.
+WIZ_RED = {"color_mode": "rgbw", "rgbw_color": [255, 0, 0, 0], "rgb_color": [255, 0, 0], "hs_color": [0.0, 100.0]}
+WIZ_POWER_ON = {"color_mode": "brightness", "effect": "Warm white", "brightness": 255}
+
+
+async def test_a_light_that_changes_by_itself_takes_the_color_again(hass: HomeAssistant, feed, freezer) -> None:
+    """A bulb unplugged for a few seconds stays "on" in Home Assistant but comes back in its power-on white.
+
+    Nobody in Home Assistant asked for that change, so Follow sets the color again. Changes someone did ask for (a
+    person, an automation, a scene, any light action) are left alone, and so is brightness.
+    """
+    entry = await _add_color(hass)
+    calls = async_mock_service(hass, "light", "turn_on")
+    hass.states.async_set("light.bulb", STATE_ON, {"color_mode": "rgbw", "rgbw_color": [0, 255, 0, 0]})
+    await _pick(hass, entry, ["light.bulb"])
+    feed().push("#ff0000")
+    await hass.async_block_till_done()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    assert len(calls) == 1
+    # The bulb answers twice: once in Follow's own call, then with its own report a moment later.
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_RED, context=calls[0].context)
+    hass.states.async_set("light.bulb", STATE_ON, {**WIZ_RED, "hs_color": [0.4, 99.6]})
+    await hass.async_block_till_done()
+    assert len(calls) == 1
+
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_POWER_ON)  # unplugged and back, too quick to go unavailable
+    await hass.async_block_till_done()
+    assert len(calls) == 2
+    assert calls[1].data["entity_id"] == ["light.bulb"] and calls[1].data["rgb_color"] == [255, 0, 0]
+    # A second report of the power-on white that was already on its way is not a second change.
+    hass.states.async_set("light.bulb", STATE_ON, {**WIZ_POWER_ON, "brightness": 254})
+    await hass.async_block_till_done()
+    assert len(calls) == 2
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_RED, context=calls[1].context)
+    await hass.async_block_till_done()
+
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("light.bulb", STATE_ON, {**WIZ_RED, "hs_color": [359.6, 99.8]})  # the same red, rounded
+    hass.states.async_set("light.bulb", STATE_ON, {**WIZ_RED, "brightness": 90})  # dimmed: brightness is not color
+    await hass.async_block_till_done()
+    assert len(calls) == 2
+
+    # A person picks blue on the dashboard: left alone, and blue is now what the bulb should show.
+    blue = {"color_mode": "rgbw", "rgbw_color": [0, 0, 255, 0], "rgb_color": [0, 0, 255], "hs_color": [240.0, 100.0]}
+    hass.states.async_set("light.bulb", STATE_ON, blue, context=Context(user_id="someone"))
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("light.bulb", STATE_ON, blue)  # the bulb's own report of it, later
+    await hass.async_block_till_done()
+    assert len(calls) == 2
+
+    # A scene, a script, or another integration acts through a light action: left alone too.
+    scene = Context()
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.bulb", "effect": "Ocean"}, context=scene)
+    hass.states.async_set("light.bulb", STATE_ON, {"color_mode": "rgbw", "effect": "Ocean"}, context=scene)
+    await hass.async_block_till_done()
+    assert len(calls) == 3  # only the scene's own call
+
+    # Turned off by hand: Follow never turns a light on by itself here.
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("light.bulb", STATE_OFF)
+    await hass.async_block_till_done()
+    assert len(calls) == 3
+
+    # Turned on again, it takes the color as it comes on (as before).
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_POWER_ON, context=Context(user_id="someone"))
+    await hass.async_block_till_done()
+    assert len(calls) == 4
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_RED, context=calls[3].context)
+
+    # While Home Assistant starts, what a light reports is how it was left, not a change to undo.
+    freezer.tick(timedelta(minutes=5))
+    hass.set_state(CoreState.starting)
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_POWER_ON)
+    await hass.async_block_till_done()
+    hass.set_state(CoreState.running)
+    assert len(calls) == 4
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("light.bulb", STATE_ON, {**WIZ_POWER_ON, "brightness": 200})
+    await hass.async_block_till_done()
+    assert len(calls) == 4
+
+    # With Follow off, a light changes as it likes.
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    hass.states.async_set("light.bulb", STATE_ON, blue)
+    await hass.async_block_till_done()
+    assert len(calls) == 4
+
+
+async def test_a_light_that_changes_by_itself_after_a_restart_takes_the_color(
+    hass: HomeAssistant, feed, hass_storage, freezer
+) -> None:
+    """After a restart, Follow takes each light as it finds it, so a replug before the next color is still caught."""
+    hass_storage["cheerlights.color"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": "cheerlights.color",
+        "data": {"hex": "#ff0000", "set_at": SET_AT.isoformat()},
+    }
+    mock_restore_cache(hass, [State("switch.cheerlights_follow", STATE_ON)])
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_RED)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"kind": "color"},
+        options={"lights": ["light.bulb"], "only_on": True, "colors": "published"},
+        unique_id="color",
+    )
+    entry.add_to_hass(hass)
+    calls = async_mock_service(hass, "light", "turn_on")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert calls == []
+
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_POWER_ON)
+    await hass.async_block_till_done()
+    assert len(calls) == 1 and calls[0].data["rgb_color"] == [255, 0, 0]
+
+
+async def test_a_light_that_keeps_changing_by_itself_is_not_set_over_and_over(
+    hass: HomeAssistant, feed, freezer
+) -> None:
+    """A light that ignores the color, or flickers between reports, gets it again at most every ten seconds."""
+    entry = await _add_color(hass)
+    calls = async_mock_service(hass, "light", "turn_on")
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_RED)
+    await _pick(hass, entry, ["light.bulb"])
+    feed().push("#ff0000")
+    await hass.async_block_till_done()
+    await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.cheerlights_follow"}, blocking=True)
+    hass.states.async_set("light.bulb", STATE_ON, WIZ_RED, context=calls[0].context)
+    freezer.tick(timedelta(minutes=1))
+    for i in range(6):  # a report every second, never red
+        hass.states.async_set("light.bulb", STATE_ON, {**WIZ_POWER_ON, "brightness": 200 + i})
+        hass.states.async_set("light.bulb", STATE_ON, WIZ_POWER_ON | {"effect": "Ocean" if i % 2 else "Warm white"})
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(seconds=1))
+    assert len(calls) == 2
+    freezer.tick(timedelta(seconds=10))
+    hass.states.async_set("light.bulb", STATE_ON, {**WIZ_POWER_ON, "effect": "Party"})
     await hass.async_block_till_done()
     assert len(calls) == 3

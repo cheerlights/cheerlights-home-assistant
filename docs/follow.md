@@ -15,6 +15,12 @@ A picked light that comes on later, such as a porch bulb on a timer or a wall sw
 A light added to the list while Follow is on takes the current color when you save the options.
 Turning Follow off leaves them as they are.
 
+While Follow is on, a picked light whose color changes without anyone asking in Home Assistant takes the current color again.
+That covers a bulb unplugged for a few seconds that comes back in its power-on white while Home Assistant still shows it on, and a color set in the bulb maker's app or with its remote.
+Changes made in Home Assistant are left alone: a color you pick on a dashboard, an automation, a scene, or a script.
+Brightness is left alone too, and a light turned off stays off.
+To show a color of your own from the bulb maker's app, turn Follow off first.
+
 CheerLights lights in the list are skipped: in CheerLights mode they follow the color already, and Follow would move them to fun mode.
 
 ## The same thing as an automation
