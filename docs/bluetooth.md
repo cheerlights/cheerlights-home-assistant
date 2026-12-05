@@ -6,7 +6,7 @@ With this integration, Home Assistant writes it, as the CheerLights app does fro
 ## What it needs
 
 - A Bluetooth adapter Home Assistant can use, or an [ESPHome Bluetooth proxy](https://esphome.io/components/bluetooth_proxy/) within range of the light with active connections turned on.
-- The light set up and set to Bluetooth, on the [install page](https://cheerlights.github.io/cheerlights-esp32/).
+- The light set up and set to Bluetooth, on the [install page](https://cheerlights.github.io/cheerlights-firmware/).
 
 Home Assistant finds the light by the CheerLights service it advertises, and offers it under Discovered.
 It can also be added from Add integration, CheerLights, A CheerLights Bluetooth light nearby.

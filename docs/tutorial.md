@@ -17,7 +17,7 @@ Use your own lights in their place.
 
 - Home Assistant 2026.3 or later, with internet access.
 - Lights in Home Assistant that take a color, for the Follow switch.
-- For the device part, a light running the [CheerLights firmware](https://github.com/cheerlights/cheerlights-esp32) 0.8.0 or later, set up on the same network as Home Assistant.
+- For the device part, a light running the [CheerLights firmware](https://github.com/cheerlights/cheerlights-firmware) 0.8.0 or later, set up on the same network as Home Assistant.
 
 ## 1. Install the integration
 

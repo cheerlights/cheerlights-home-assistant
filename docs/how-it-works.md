@@ -26,6 +26,6 @@ When MQTT has been out of reach for 30 seconds, such as on a network that blocks
 
 A light announces `_cheerlights._tcp` over mDNS, and Home Assistant offers it under Discovered.
 When the light shows up at a new address, its entry follows it.
-The integration then talks to the light over its [local HTTP API](https://github.com/cheerlights/cheerlights-esp32/blob/main/docs/wifi.md): it reads the state every 10 seconds, and each change is one request that answers with the whole state.
+The integration then talks to the light over its [local HTTP API](https://github.com/cheerlights/cheerlights-firmware/blob/main/docs/wifi.md): it reads the state every 10 seconds, and each change is one request that answers with the whole state.
 Discovery needs Home Assistant and the light on the same network segment; on a network that blocks multicast, add the light by its address instead.
-[How it fits together](https://github.com/cheerlights/cheerlights-esp32/blob/main/docs/how-it-works.md), in the firmware's docs, shows the whole system.
+[How it fits together](https://github.com/cheerlights/cheerlights-firmware/blob/main/docs/how-it-works.md), in the firmware's docs, shows the whole system.

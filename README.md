@@ -9,7 +9,7 @@ The CheerLights color in Home Assistant, your own lights following it, and Cheer
 [CheerLights](https://cheerlights.com) is a global network of lights that all show the same color, set by anyone on the [CheerLights Discord](https://cheerlights.com/discord) or on [Bluesky](https://bsky.app/profile/cheerlights.bsky.social).
 This integration brings that color into Home Assistant as a sensor, pushed over MQTT as it changes, with no YAML.
 A Follow switch keeps any lights you pick on the current color.
-Lights running the [CheerLights ESP32 firmware](https://github.com/cheerlights/cheerlights-esp32) are found on their own, over mDNS on Wi-Fi or by Bluetooth, and become devices you control.
+Lights running the [CheerLights firmware](https://github.com/cheerlights/cheerlights-firmware) are found on their own, over mDNS on Wi-Fi or by Bluetooth, and become devices you control.
 
 ## Quick start
 
