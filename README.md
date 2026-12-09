@@ -58,6 +58,7 @@ The state is one of the eleven CheerLights colors, so an automation can trigger 
 - Turning a light off from Home Assistant needs firmware 0.8.0 or later; older lights show as always on.
 - A Bluetooth light needs a Bluetooth adapter or an ESPHome Bluetooth proxy in range, and each one keeps an active connection; an ESPHome proxy holds three by default.
 - A phone running the CheerLights app and Home Assistant can both hold a Bluetooth light; the last one to write wins.
+- Follow leaves brightness alone, and some bulbs show a saturated color wrong when dim: see [when a light shows the wrong color](docs/follow.md#when-a-light-shows-the-wrong-color).
 - The CheerLights broker has no TLS port, so the color arrives over plain MQTT on port 1883.
 - Tested on Home Assistant 2026.3.4 and 2026.11.3 with the live feed, TP-Link Kasa KL135 bulbs following the color, and a LilyGO T-Display and a Waveshare ESP32-S3-Matrix over Wi-Fi.
   Bluetooth lights are tested against a real Waveshare ESP32-S3-Matrix with the integration's wire format, not yet through Home Assistant's own Bluetooth.

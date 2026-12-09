@@ -23,6 +23,14 @@ To show a color of your own from the bulb maker's app, turn Follow off first.
 
 CheerLights lights in the list are skipped: in CheerLights mode they follow the color already, and Follow would move them to fun mode.
 
+## When a light shows the wrong color
+
+Check the light's brightness first.
+Some bulbs cannot mix a saturated color at low brightness, and Follow leaves brightness alone, so a light dimmed earlier stays dim.
+A LIFX Original 1000 at 6% brightness, set to purple, looks red; at 60%, the same setting looks purple.
+Home Assistant still shows purple, because that is what the bulb reports.
+Raise the light's brightness until the color looks right.
+
 ## The same thing as an automation
 
 For a rule of your own, such as only in the evening, use the color sensor in an automation instead of the switch:
