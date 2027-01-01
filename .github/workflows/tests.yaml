@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uvx ruff@0.14.5 check .
       - run: uvx ruff@0.14.5 format --check .
 
@@ -26,7 +26,7 @@ jobs:
         ha: ["2026.3", "2026.10"]
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: "3.14"
       - run: uv venv /tmp/venv
